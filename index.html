@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handmarks demo — hand-drawn markings for math solutions</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<link rel="stylesheet" href="handmarks.css">
+<style>
+  body { margin: 0; background: #f6f8fb; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0D1B2A; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  .sub { color: #50606f; margin: 0 0 20px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tabs button, .ctrl button { border: 1px solid #cdd6e0; background: #fff; border-radius: 8px; padding: 7px 12px; cursor: pointer; font: inherit; font-size: .9rem; }
+  .tabs button.on { background: #1b4f94; color: #fff; border-color: #1b4f94; }
+  .card { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 18px; }
+  .prompt { font-weight: 600; margin: 0 0 8px; }
+  .ctrl { display: flex; gap: 6px; margin-top: 14px; }
+  #stage { min-height: 260px; }
+  footer { margin-top: 22px; color: #6b7785; font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Handmarks</h1>
+  <p class="sub">Hand-drawn teacher markings for step-by-step math solutions: circles, cross-outs, arrows, notes, and rise/run on graphs.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="card">
+    <p class="prompt" id="prompt"></p>
+    <div id="stage"></div>
+    <div class="ctrl">
+      <button id="play">&#9654; Play</button>
+      <button id="next">Next step</button>
+      <button id="replay">&#8635; Replay</button>
+    </div>
+  </div>
+  <footer>All examples on this page are made up for the demo. Math rendering by KaTeX.</footer>
+</main>
+<script src="handmarks.js"></script>
+<script>
+var H = '\\htmlClass';
+var examples = [
+  { name: 'Solve an equation', prompt: 'Solve 2x + 6 = 14.', script: { steps: [
+    { tex: H + '{t-a}{2x}' + H + '{t-b}{\\;+\\;6} = 14', note: 'Undo the +6 first.', fx: [{ kind: 'circle', target: 't-b', color: '#2F80ED' }] },
+    { tex: '2x ' + H + '{t-c}{+\\,6} ' + H + '{t-d}{-\\,6} = 14 - 6', note: 'Subtract 6 from both sides.', fx: [
+      { kind: 'strike', target: 't-c', color: '#C0392B' }, { kind: 'strike', target: 't-d', color: '#C0392B' }] },
+    { tex: H + '{t-e}{2}x = ' + H + '{t-f}{8}', note: 'Divide both sides by 2.', fx: [
+      { kind: 'arrow', from: 't-e', to: 't-f', color: '#E67E22' }] },
+    { tex: H + '{t-g}{x = 4}', fx: [{ kind: 'box', target: 't-g', color: '#27AE60' }] }
+  ] } },
+  { name: 'Simplify a fraction', prompt: 'Simplify 6x / 9.', script: { steps: [
+    { tex: '\\frac{' + H + '{t-a}{6}x}{' + H + '{t-b}{9}}', note: '6 and 9 share a factor of 3.', fx: [
+      { kind: 'cancelto', target: 't-a', to: 2, color: '#C0392B' }, { kind: 'cancelto', target: 't-b', to: 3, color: '#C0392B' }] },
+    { tex: H + '{t-c}{\\frac{2x}{3}}', fx: [{ kind: 'underline', target: 't-c', color: '#27AE60' }] }
+  ] } },
+  { name: 'Slope (rise / run)', prompt: 'Find the slope of the line through (1, 2) and (4, 8).', script: {
+    figure: Handmarks.grid({ lo: -1, hi: 9, points: [[1, 2], [4, 8]], line: [[1, 2], [4, 8]] }),
+    steps: [
+      { tex: 'm = \\frac{\\text{rise}}{\\text{run}}', note: 'Go across, then up.', fig: 'riserun:1:2:4:8' },
+      { tex: 'm = \\frac{' + H + '{t-a}{6}}{' + H + '{t-b}{3}} = ' + H + '{t-c}{2}', fx: [
+        { kind: 'color', target: 't-a', color: '#E67E22' }, { kind: 'color', target: 't-b', color: '#2F80ED' }, { kind: 'circle', target: 't-c', color: '#27AE60' }] }
+    ] } },
+  { name: 'Distance', prompt: 'Find the distance between (1, 1) and (4, 5).', script: {
+    figure: Handmarks.grid({ lo: -1, hi: 7, points: [[1, 1], [4, 5]] }),
+    steps: [
+      { tex: 'd = \\sqrt{(\\text{across})^2 + (\\text{up})^2}', note: 'The distance is the long side of a right triangle.', fig: 'legs:1:1:4:5' },
+      { tex: 'd = \\sqrt{' + H + '{t-a}{3}^2 + ' + H + '{t-b}{4}^2} = \\sqrt{25} = ' + H + '{t-c}{5}', fx: [
+        { kind: 'color', target: 't-a', color: '#2F80ED' }, { kind: 'color', target: 't-b', color: '#E67E22' }, { kind: 'box', target: 't-c', color: '#27AE60' }] }
+    ] } },
+  { name: 'Midpoint', prompt: 'Find the midpoint of (2, 1) and (6, 5).', script: {
+    figure: Handmarks.grid({ lo: -1, hi: 7, points: [[2, 1], [6, 5]] }),
+    steps: [
+      { tex: 'M = \\left(\\frac{2+6}{2},\\ \\frac{1+5}{2}\\right) = ' + H + '{t-a}{(4,\\ 3)}', note: 'Average the x’s and average the y’s.', fig: 'midpoint:2:1:6:5',
+        fx: [{ kind: 'box', target: 't-a', color: '#27AE60' }] }
+    ] } }
+];
+
+var stage = document.getElementById('stage'), tabs = document.getElementById('tabs'), player = null;
+function load(i) {
+  [].forEach.call(tabs.children, function (b, k) { b.className = k === i ? 'on' : ''; });
+  document.getElementById('prompt').textContent = examples[i].prompt;
+  if (player) player.pause();
+  player = Handmarks.player(stage, examples[i].script);
+  player.play();
+}
+examples.forEach(function (ex, i) {
+  var b = document.createElement('button'); b.textContent = ex.name; b.onclick = function () { load(i); }; tabs.appendChild(b);
+});
+document.getElementById('play').onclick = function () { player.play(); };
+document.getElementById('next').onclick = function () { player.next(); };
+document.getElementById('replay').onclick = function () { player.replay(); };
+load(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+/* Handmarks — styles for the step player and hand-drawn marks. MIT License. */
+.hm { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0D1B2A; }
+.hm-fig { max-width: 320px; margin: 0 auto 10px; }
+.hm-fig svg { width: 100%; height: auto; font-family: Arial, sans-serif; }
+.hm-step { position: relative; padding: 14px 10px 6px; animation: hm-fade .35s ease forwards; opacity: 0; }
+.hm-math { font-size: 1.25em; overflow-x: auto; overflow-y: visible; }
+.hm-math .katex-display { margin: .35em 0; }
+.hm-note { color: #50606f; font-size: .92em; text-align: center; }
+.hm-step svg.hm-fx { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+.hm-hand { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", "Marker Felt", cursive; font-weight: 700; }
+.hm-draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: hm-draw .7s ease-out forwards; }
+.hm-fig-draw { stroke-dasharray: 600; stroke-dashoffset: 600; animation: hm-draw .7s ease-out forwards; }
+.hm-fade { opacity: 0; animation: hm-fade .4s ease forwards; }
+
+@keyframes hm-draw { to { stroke-dashoffset: 0; } }
+@keyframes hm-fade { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .hm-draw, .hm-fig-draw { animation-duration: .01s; }
+  .hm-fade, .hm-step { animation-duration: .01s; }
+}
