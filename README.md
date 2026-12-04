@@ -6,7 +6,7 @@ Handmarks plays a worked solution one step at a time and marks it up the way a t
 
 It works for any math content you write: you supply the steps as TeX, and Handmarks draws on top of them. It has no dependencies other than [KaTeX](https://katex.org) for the math.
 
-**[Live demo](index.html)**: open `index.html` in a browser.
+**[Live demo](https://gordondhaley2024-tttt.github.io/handmarks/)**: try every mark in your browser, or open `index.html` locally.
 
 ## Quick start
 
